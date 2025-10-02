@@ -1,5 +1,7 @@
+import { ThemedText } from "@/components/themed-text";
+import { ThemedView } from "@/components/themed-view";
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, View } from "react-native";
 import { fetchClients } from "../services/api";
 
 interface Client {
@@ -19,6 +21,9 @@ const ClientsScreen = () => {
     const loadClients = async () => {
       try {
         const data = await fetchClients();
+
+        console.log("Fetched clients:", data);
+
         setClients(data);
       } catch (err) {
         console.error("Error fetching clients:", err);
@@ -32,19 +37,20 @@ const ClientsScreen = () => {
   if (loading) return <ActivityIndicator size="large" />;
 
   return (
-    <View style={{ flex: 1, padding: 16 }}>
+    <ThemedView style={{ flex: 1, padding: 16 }}>
       <FlatList
         data={clients}
+        showsVerticalScrollIndicator={false}
         keyExtractor={(item) => item.ClientID.toString()}
         renderItem={({ item }) => (
           <View style={{ marginBottom: 12 }}>
-            <Text>{item.FirstName} {item.LastName}</Text>
-            <Text>{item.Email}</Text>
-            <Text>{item.Phone}</Text>
+            <ThemedText>{item.FirstName} {item.LastName}</ThemedText>
+            <ThemedText>{item.Email}</ThemedText>
+            <ThemedText>{item.Phone}</ThemedText>
           </View>
         )}
       />
-    </View>
+    </ThemedView>
   );
 };
 

@@ -1,9 +1,9 @@
 import express from "express";
-import { fetchClientDetails, fetchClients } from "../controllers/clients.js";
+import { fetchClientDetails } from "../controllers/clients.js";
 
 const router = express.Router();
 
-router.get("/", fetchClients);
+router.get("/", getClients);
 router.get("/:clientId", fetchClientDetails);
 
 export default router;

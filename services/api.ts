@@ -1,42 +1,40 @@
 import axios from "axios";
 import { Platform } from "react-native";
 
-// ------------------- BASE URL -------------------
 let baseURL = "";
 
-// For Android emulator
 if (Platform.OS === "android") {
   baseURL = "http://10.0.2.2:5000/api";
 } 
-// For iOS simulator
 else if (Platform.OS === "ios") {
-  baseURL = "http://localhost:5000/api";
+  baseURL = "http://10.200.10.185:5000/api";
 } 
-// For physical devices (LAN IP)
 else {
-  // Replace with your PC's LAN IPv4
- baseURL = "http://10.200.10.185:5000/api"; // Physical device
+  baseURL = "http://10.200.10.185:5000/api"; // Physical device
 }
 
-// Axios instance
 const API = axios.create({
   baseURL,
-  timeout: 10000,
+  timeout: 5000,
 });
 
-// ------------------- API FUNCTIONS -------------------
 export const fetchClients = async () => {
-  const res = await API.get("/clients");
+  const res = await API.get("http://10.200.10.185:5000/api/clients"); // calls /api/clients
   return res.data;
 };
 
-export const fetchPolicies = async (clientId: number) => {
-  const res = await API.get(`/policies/${clientId}`);
+export const fetchAllPolicies = async () => {
+  const res = await API.get("/policies"); // calls /api/policies
   return res.data;
 };
 
-export const fetchClaims = async (policyId: number) => {
-  const res = await API.get(`/claims/${policyId}`);
+export const fetchPoliciesByClient = async (clientId: number) => {
+  const res = await API.get(`/policies/client/${clientId}`); // fixed route
+  return res.data;
+};
+
+export const fetchClaimsByPolicy = async (policyId: number) => {
+  const res = await API.get(`/claims/${policyId}`); 
   return res.data;
 };
 

@@ -27,6 +27,10 @@ app.use("/api/policies", policiesRoutes);
 app.use("/api/claims", claimsRoutes);
 app.use("/api/claimTypes", claimTypesRoutes);
 
+// Existing root route
 app.get("/", (req, res) => res.send("Insurance API is running..."));
+
+// ✅ Add the test route here
+app.get("/ping", (req, res) => res.json({ message: "pong" }));
 
 app.listen(PORT, () => console.log(`📌 Server running on port ${PORT}`));
