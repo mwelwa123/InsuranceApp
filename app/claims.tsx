@@ -1,4 +1,4 @@
-// claims.tsx
+// app/claims.tsx
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
@@ -11,8 +11,9 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import colors from "../constants/colors";
-import { Claim, getClaims } from "../services/api";
+import { Claim, fetchClaims } from "../services/api";
 
 export default function ClaimsScreen() {
   const router = useRouter();
@@ -21,10 +22,11 @@ export default function ClaimsScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Load claims
   const loadClaims = async () => {
     try {
       setError(null);
-      const data = await getClaims();
+      const data = await fetchClaims(); // ✅ Use correct fetch function
       setClaims(data);
     } catch (err) {
       console.error("Error fetching claims:", err);
@@ -44,69 +46,113 @@ export default function ClaimsScreen() {
     loadClaims();
   }, []);
 
+  // Loading state
   if (loading) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color={colors.success} />
+      <LinearGradient
+        colors={[colors.bgPrimary1, colors.bgPrimary2]}
+        style={styles.center}
+      >
+        <ActivityIndicator size="large" color={colors.white} />
         <Text style={styles.loadingText}>Loading claims...</Text>
-      </View>
+      </LinearGradient>
     );
   }
 
+  // Error state
   if (error) {
     return (
-      <View style={styles.center}>
+      <LinearGradient
+        colors={[colors.bgPrimary1, colors.bgPrimary2]}
+        style={styles.center}
+      >
         <Text style={styles.error}>{error}</Text>
-        <TouchableOpacity style={styles.retryButton} onPress={() => router.replace("/")}>
+        <TouchableOpacity
+          style={styles.retryButton}
+          onPress={() => loadClaims()}
+        >
+          <Text style={styles.retryText}>Try Again</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.retryButton, { marginTop: 12 }]}
+          onPress={() => router.replace("/")}
+        >
           <Text style={styles.retryText}>Go Back Home</Text>
         </TouchableOpacity>
-      </View>
+      </LinearGradient>
     );
   }
 
+  // Main screen
   return (
-    <View style={styles.container}>
+    <LinearGradient
+      colors={[colors.bgPrimary1, colors.bgPrimary2]}
+      style={styles.container}
+    >
       <Text style={styles.header}>Claims</Text>
+
       <FlatList
         data={claims}
         keyExtractor={(item) => item.ClaimID.toString()}
         renderItem={({ item }) => (
           <View style={styles.claimCard}>
-            <Ionicons name="document-text-outline" size={22} color={colors.primary} style={{ marginRight: 8 }} />
+            <Ionicons
+              name="document-text-outline"
+              size={22}
+              color={colors.primary}
+              style={{ marginRight: 10 }}
+            />
             <View>
               <Text style={styles.claimText}>Claim #{item.ClaimID}</Text>
               <Text style={styles.claimSub}>Status: {item.Status}</Text>
-              <Text style={styles.claimSub}>Created: {new Date(item.CreatedAt).toLocaleDateString()}</Text>
+              <Text style={styles.claimSub}>
+                Created: {new Date(item.CreatedAt).toLocaleDateString()}
+              </Text>
             </View>
           </View>
         )}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
-        ListEmptyComponent={<Text>No claims found.</Text>}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />
+        }
+        ListEmptyComponent={
+          <Text style={styles.emptyText}>No claims found.</Text>
+        }
+        contentContainerStyle={{ paddingBottom: 16 }}
       />
-    </View>
+    </LinearGradient>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16, backgroundColor: colors.light },
-  header: { fontSize: 22, fontWeight: "bold", color: colors.primary, marginBottom: 20 },
+  container: {
+    flex: 1,
+    padding: 16,
+  },
+  header: {
+    fontSize: 24,
+    fontWeight: "bold",
+    color: colors.white,
+    marginBottom: 20,
+    textAlign: "center",
+  },
   claimCard: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: colors.white,
     padding: 14,
-    borderRadius: 10,
+    borderRadius: 12,
     marginBottom: 12,
-    shadowColor: colors.dark,
-    shadowOpacity: 0.05,
-    shadowOffset: { width: 0, height: 2 },
+    shadowColor: "#000",
+    shadowOpacity: 0.1,
+    shadowOffset: { width: 0, height: 3 },
     shadowRadius: 4,
-    elevation: 2,
+    elevation: 3,
   },
   claimText: { fontSize: 16, fontWeight: "600", color: colors.dark },
   claimSub: { fontSize: 14, color: colors.gray },
+  emptyText: { textAlign: "center", color: colors.white, marginTop: 20 },
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
-  loadingText: { marginTop: 10, color: colors.gray },
+  loadingText: { marginTop: 10, color: colors.white },
   error: { color: "red", textAlign: "center", marginBottom: 15 },
   retryButton: {
     backgroundColor: colors.success,

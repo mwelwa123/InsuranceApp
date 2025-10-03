@@ -8,7 +8,7 @@ export default function ProductClaimsMI() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.text}>Product Claims MI (policy_type = 6) is Coming Soon!</Text>
+      <Text style={styles.text}>Product Claims MOTOR INSURANCE is Coming Soon!</Text>
       <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
         <Ionicons name="arrow-back-outline" size={20} color={colors.info} />
         <Text style={styles.backText}>Back to Policies</Text>

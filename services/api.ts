@@ -18,8 +18,14 @@ const API = axios.create({
   timeout: 5000,
 });
 
+
 export const fetchClients = async () => {
   const res = await API.get("http://10.200.10.185:5000/api/clients"); // calls /api/clients
+  return res.data;
+};
+
+export const fetchClaims = async () => {
+  const res = await API.get ("/claims");
   return res.data;
 };
 
@@ -32,6 +38,12 @@ export const fetchPoliciesByClient = async (clientId: number) => {
   const res = await API.get(`/policies/client/${clientId}`); // fixed route
   return res.data;
 };
+
+export const fetchClientDetails = async (clientId: number) => {
+  const res = await API.get(`/clients/${clientId}`); // calls /api/clients/:clientId
+  return res.data;
+};
+
 
 export const fetchClaimsByPolicy = async (policyId: number) => {
   const res = await API.get(`/claims/${policyId}`); 

@@ -3,6 +3,7 @@ import dotenv from "dotenv";
 import express from "express";
 import morgan from "morgan";
 
+
 import { pool } from "./db.js";
 import claimsRoutes from "./routes/claims.js";
 import claimTypesRoutes from "./routes/claimTypesRoutes.js";

@@ -1,4 +1,3 @@
-// AddClient.tsx
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import React, { useState } from "react";
@@ -11,7 +10,8 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import colors from "../constants/colors"; // Adjust path if needed
+import { LinearGradient } from "expo-linear-gradient"; // ✅ gradient buttons
+import colors from "../constants/colors";
 
 const BASE_URL = "http://10.200.10.185:5000/api"; // Backend IP
 
@@ -29,19 +29,19 @@ export default function AddClientScreen() {
     const phoneRegex = /^\+?\d{10,15}$/;
 
     if (!firstName || !lastName || !email || !phone || !dob) {
-      Alert.alert("Error", "Please fill in all fields");
+      Alert.alert("Missing Info", "Please fill in all fields before submitting.");
       return;
     }
 
     if (!emailRegex.test(email)) {
-      Alert.alert("Error", "Please enter a valid email address");
+      Alert.alert("Invalid Email", "Please enter a valid email address.");
       return;
     }
 
     if (!phoneRegex.test(phone)) {
       Alert.alert(
-        "Error",
-        "Please enter a valid phone number (10-15 digits, optional +)"
+        "Invalid Phone",
+        "Phone must be 10–15 digits. You may start with +."
       );
       return;
     }
@@ -70,11 +70,11 @@ export default function AddClientScreen() {
   };
 
   const fields = [
-    { label: "First Name", value: firstName, setter: setFirstName },
-    { label: "Last Name", value: lastName, setter: setLastName },
-    { label: "Email", value: email, setter: setEmail, keyboard: "email-address" },
-    { label: "Phone", value: phone, setter: setPhone, keyboard: "phone-pad" },
-    { label: "Date of Birth (YYYY-MM-DD)", value: dob, setter: setDob },
+    { label: "First Name", value: firstName, setter: setFirstName, icon: "person" },
+    { label: "Last Name", value: lastName, setter: setLastName, icon: "person-outline" },
+    { label: "Email", value: email, setter: setEmail, keyboard: "email-address", icon: "mail" },
+    { label: "Phone", value: phone, setter: setPhone, keyboard: "phone-pad", icon: "call" },
+    { label: "Date of Birth (YYYY-MM-DD)", value: dob, setter: setDob, icon: "calendar" },
   ];
 
   return (
@@ -83,31 +83,41 @@ export default function AddClientScreen() {
       contentContainerStyle={styles.contentContainer}
       showsVerticalScrollIndicator={false}
     >
-      <Text style={styles.header}>Add New Client</Text>
+      <Text style={styles.header}>➕ Add New Client</Text>
 
       {fields.map((field, index) => (
-        <View key={index} style={{ marginBottom: 16 }}>
-          <Text style={styles.label}>{field.label}</Text>
+        <View key={index} style={styles.inputContainer}>
+          <Ionicons name={field.icon as any} size={20} color={colors.primary} style={styles.inputIcon} />
           <TextInput
             style={styles.input}
             value={field.value}
             onChangeText={field.setter}
             placeholder={field.label}
-            keyboardType={field.keyboard ?? "default"} // ✅ Fixes TS error
+            keyboardType={field.keyboard ?? "default"}
             autoCapitalize="none"
           />
         </View>
       ))}
 
-      <TouchableOpacity style={styles.button} onPress={handleSubmit}>
-        <Text style={styles.buttonText}>Add Client</Text>
+      {/* Submit Button with Gradient */}
+      <TouchableOpacity onPress={handleSubmit} activeOpacity={0.9}>
+        <LinearGradient
+          colors={[colors.primary, "#0056b3"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.button}
+        >
+          <Ionicons name="checkmark-circle-outline" size={22} color={colors.white} />
+          <Text style={styles.buttonText}>Add Client</Text>
+        </LinearGradient>
       </TouchableOpacity>
 
+      {/* Back Button */}
       <TouchableOpacity
-        style={[styles.button, { marginTop: 12, backgroundColor: colors.secondary }]}
+        style={[styles.button, { backgroundColor: colors.secondary, marginTop: 12 }]}
         onPress={() => navigation.goBack()}
       >
-        <Ionicons name="arrow-back-outline" size={20} color={colors.white} />
+        <Ionicons name="arrow-back-outline" size={22} color={colors.white} />
         <Text style={styles.buttonText}>Back</Text>
       </TouchableOpacity>
     </ScrollView>
@@ -130,24 +140,29 @@ const styles = StyleSheet.create({
     marginBottom: 30,
     textAlign: "center",
   },
-  label: {
-    fontWeight: "600",
-    marginBottom: 6,
-    color: "#555",
-  },
-  input: {
+  inputContainer: {
+    flexDirection: "row",
+    alignItems: "center",
     borderWidth: 1,
     borderColor: "#ddd",
     borderRadius: 12,
-    padding: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 12,
     backgroundColor: "#fff",
+    marginBottom: 16,
+  },
+  inputIcon: {
+    marginRight: 8,
+  },
+  input: {
+    flex: 1,
     fontSize: 16,
+    color: "#333",
   },
   button: {
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: colors.primary,
     padding: 16,
     borderRadius: 12,
   },
