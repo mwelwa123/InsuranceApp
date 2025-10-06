@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { StyleSheet, Text, TouchableOpacity, View, FlatList, ActivityIndicator } from "react-native";
 import colors from "../constants/colors";
-import { getPoliciesByClient } from "../services/api";
+import { fetchPoliciesByClient } from "../services/api";
 
 export default function PoliciesScreen() {
   const { clientId, clientName } = useLocalSearchParams<{ clientId: string; clientName: string }>();
@@ -12,7 +12,7 @@ export default function PoliciesScreen() {
 
   useEffect(() => {
     if (!clientId) return;
-    getPoliciesByClient(Number(clientId))
+    fetchPoliciesByClient(Number(clientId))
       .then((res: any[]) => setPolicies(res))
       .catch((err: unknown) => console.error(err))
       .finally(() => setLoading(false));

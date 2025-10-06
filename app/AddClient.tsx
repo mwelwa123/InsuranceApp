@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
+import { LinearGradient } from "expo-linear-gradient"; // ✅ gradient buttons
 import React, { useState } from "react";
 import {
   Alert,
@@ -10,7 +11,6 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { LinearGradient } from "expo-linear-gradient"; // ✅ gradient buttons
 import colors from "../constants/colors";
 
 const BASE_URL = "http://10.200.10.185:5000/api"; // Backend IP
@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
   },
   contentContainer: {
     padding: 20,
-    paddingBottom: 40,
+    paddingBottom: 50,
   },
   header: {
     fontSize: 24,

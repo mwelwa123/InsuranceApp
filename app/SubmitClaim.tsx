@@ -4,7 +4,7 @@ import { useLocalSearchParams } from "expo-router/build/hooks";
 import { useEffect, useState } from "react";
 import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity } from "react-native";
 import colors from "../constants/colors";
-import { createClaim, getMainClaimTypes, getPoliciesByClient } from "../services/api";
+import { createClaim, fetchPoliciesByClient, getMainClaimTypes } from "../services/api";
 
 
 
@@ -33,7 +33,7 @@ export default function SubmitClaim() {
       try {
         if (!clientId) return;
 
-        const policiesData = await getPoliciesByClient(Number(clientId));
+        const policiesData = await fetchPoliciesByClient(Number(clientId));
         const claimTypesData = await getMainClaimTypes();
 
         setPolicies(policiesData);
@@ -55,7 +55,7 @@ export default function SubmitClaim() {
 
     try {
       await createClaim({
-        // ClientID: clientId,
+        ClientID: clientId,
         PolicyID: selectedPolicy,
         ClaimTypeID: selectedClaimType,
         Status: "Pending",

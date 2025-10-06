@@ -11,21 +11,27 @@ export const getClients = async (req, res) => {
   }
 };
 
-// Get client details including policies
-export const  getClientDetails = async (req, res) => {
+// Fetch client + all policies
+export const fetchClientDetails = async (req, res) => {
   const { clientId } = req.params;
   try {
+    // Get client info
     const clientResult = await pool.request()
       .input("ClientID", clientId)
       .query("SELECT * FROM Clients WHERE ClientID = @ClientID");
 
+    if (!clientResult.recordset.length)
+      return res.status(404).json({ message: "Client not found" });
+
+    // Get policies for that client
     const policiesResult = await pool.request()
       .input("ClientID", clientId)
       .query("SELECT * FROM Policies WHERE ClientID = @ClientID");
 
+    // Return client + policies
     res.json({
       ...clientResult.recordset[0],
-      Policies: policiesResult.recordset
+      Policies: policiesResult.recordset,
     });
   } catch (err) {
     console.error(err);

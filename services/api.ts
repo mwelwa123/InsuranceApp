@@ -50,9 +50,32 @@ export const fetchClaimsByPolicy = async (policyId: number) => {
   return res.data;
 };
 
+
+export interface Claim{
+  ClaimID: number;
+  PolicyID: number;
+  ClaimTypeID: number;
+  Status: string;
+  CreatedAt: string;
+  UpdatedAt: string;
+
+};  
+
+
 export const fetchClaimTypes = async () => {
   const res = await API.get("/claimTypes");
   return res.data;
 };
+export const getMainClaimTypes = async () => {
+  const res = await API.get("/claimTypes/main");
+  return res.data;
+};
+export const getSubClaimTypes = async (mainClaimTypeId: number) => {
+  const res = await API.get(`/claimTypes/sub/${mainClaimTypeId}`);
+  return res.data;
+};
+
 
 export default API;
+
+

@@ -1,125 +1,86 @@
-// app/claims.tsx
+import { ThemedText } from "@/components/themed-text";
+import { ThemedView } from "@/components/themed-view";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
-import React, { useCallback, useEffect, useState } from "react";
-import {
-  ActivityIndicator,
-  FlatList,
-  RefreshControl,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import colors from "../constants/colors";
-import { Claim, fetchClaims } from "../services/api";
+import React, { useCallback, useEffect, useState } from "react";
+import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, TouchableOpacity, View } from "react-native";
+import { fetchClaims } from "../services/api";
 
-export default function ClaimsScreen() {
-  const router = useRouter();
+interface Claim {
+  ClaimID: number;
+  Status: string;
+  CreatedAt: string;
+}
+
+export default function Claims() {
   const [claims, setClaims] = useState<Claim[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  // Load claims
-  const loadClaims = async () => {
+  const loadData = useCallback(async () => {
     try {
-      setError(null);
-      const data = await fetchClaims(); // ✅ Use correct fetch function
+      setRefreshing(true);
+      const data = await fetchClaims();
       setClaims(data);
     } catch (err) {
       console.error("Error fetching claims:", err);
-      setError("Failed to fetch claims");
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    loadClaims();
-  }, []);
+    loadData();
+  }, [loadData]);
 
-  const handleRefresh = useCallback(() => {
-    setRefreshing(true);
-    loadClaims();
-  }, []);
-
-  // Loading state
   if (loading) {
     return (
-      <LinearGradient
-        colors={[colors.bgPrimary1, colors.bgPrimary2]}
-        style={styles.center}
-      >
-        <ActivityIndicator size="large" color={colors.white} />
-        <Text style={styles.loadingText}>Loading claims...</Text>
-      </LinearGradient>
+      <ThemedView style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color="#007AFF" />
+        <ThemedText style={styles.loadingText}>Loading Claims...</ThemedText>
+      </ThemedView>
     );
   }
 
-  // Error state
-  if (error) {
-    return (
-      <LinearGradient
-        colors={[colors.bgPrimary1, colors.bgPrimary2]}
-        style={styles.center}
-      >
-        <Text style={styles.error}>{error}</Text>
-        <TouchableOpacity
-          style={styles.retryButton}
-          onPress={() => loadClaims()}
-        >
-          <Text style={styles.retryText}>Try Again</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.retryButton, { marginTop: 12 }]}
-          onPress={() => router.replace("/")}
-        >
-          <Text style={styles.retryText}>Go Back Home</Text>
-        </TouchableOpacity>
-      </LinearGradient>
-    );
-  }
-
-  // Main screen
   return (
-    <LinearGradient
-      colors={[colors.bgPrimary1, colors.bgPrimary2]}
-      style={styles.container}
-    >
-      <Text style={styles.header}>Claims</Text>
+    <ThemedView style={styles.container}>
+      <ThemedText style={styles.header}>Claims</ThemedText>
 
-      <FlatList
-        data={claims}
-        keyExtractor={(item) => item.ClaimID.toString()}
-        renderItem={({ item }) => (
-          <View style={styles.claimCard}>
-            <Ionicons
-              name="document-text-outline"
-              size={22}
-              color={colors.primary}
-              style={{ marginRight: 10 }}
-            />
-            <View>
-              <Text style={styles.claimText}>Claim #{item.ClaimID}</Text>
-              <Text style={styles.claimSub}>Status: {item.Status}</Text>
-              <Text style={styles.claimSub}>
-                Created: {new Date(item.CreatedAt).toLocaleDateString()}
-              </Text>
-            </View>
-          </View>
-        )}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />
-        }
-        ListEmptyComponent={
-          <Text style={styles.emptyText}>No claims found.</Text>
-        }
-        contentContainerStyle={{ paddingBottom: 16 }}
-      />
-    </LinearGradient>
+      {claims.length > 0 ? (
+        <FlatList
+          data={claims}
+          keyExtractor={(item) => item.ClaimID.toString()}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={loadData} tintColor="#007AFF" />}
+          renderItem={({ item }) => (
+            <LinearGradient
+              colors={["#ffffff", "#f8f9fa"]}
+              style={styles.claimCard}
+            >
+              <TouchableOpacity activeOpacity={0.8}>
+                <View style={styles.claimContent}>
+                  <Ionicons name="document-text-outline" size={28} color="#007AFF" />
+                  <View style={styles.claimInfo}>
+                    <ThemedText style={styles.claimId}>Claim #{item.ClaimID}</ThemedText>
+                    <ThemedText style={styles.status}>Status: {item.Status}</ThemedText>
+                    <ThemedText style={styles.date}>
+                      Created: {new Date(item.CreatedAt).toLocaleDateString()}
+                    </ThemedText>
+                  </View>
+                  <Ionicons name="chevron-forward" size={20} color="#666" />
+                </View>
+              </TouchableOpacity>
+            </LinearGradient>
+          )}
+          contentContainerStyle={styles.listContent}
+        />
+      ) : (
+        <View style={styles.emptyContainer}>
+          <Ionicons name="document-outline" size={64} color="#999" />
+          <ThemedText style={styles.emptyText}>No claims found</ThemedText>
+        </View>
+      )}
+    </ThemedView>
   );
 }
 
@@ -127,38 +88,68 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 16,
+    backgroundColor: "#ffffff",
   },
   header: {
-    fontSize: 24,
-    fontWeight: "bold",
-    color: colors.white,
-    marginBottom: 20,
-    textAlign: "center",
+    fontSize: 22,
+    fontWeight: "700",
+    color: "#1a1a1a",
+    marginBottom: 16,
   },
   claimCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: colors.white,
-    padding: 14,
     borderRadius: 12,
-    marginBottom: 12,
+    padding: 16,
+    marginBottom: 10,
     shadowColor: "#000",
-    shadowOpacity: 0.1,
-    shadowOffset: { width: 0, height: 3 },
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
     shadowRadius: 4,
     elevation: 3,
   },
-  claimText: { fontSize: 16, fontWeight: "600", color: colors.dark },
-  claimSub: { fontSize: 14, color: colors.gray },
-  emptyText: { textAlign: "center", color: colors.white, marginTop: 20 },
-  center: { flex: 1, justifyContent: "center", alignItems: "center" },
-  loadingText: { marginTop: 10, color: colors.white },
-  error: { color: "red", textAlign: "center", marginBottom: 15 },
-  retryButton: {
-    backgroundColor: colors.success,
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    borderRadius: 8,
+  claimContent: {
+    flexDirection: "row",
+    alignItems: "center",
   },
-  retryText: { color: colors.white, fontWeight: "bold" },
+  claimInfo: {
+    flex: 1,
+    marginLeft: 12,
+  },
+  claimId: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#1a1a1a",
+  },
+  status: {
+    fontSize: 14,
+    color: "#666",
+    marginTop: 4,
+  },
+  date: {
+    fontSize: 13,
+    color: "#888",
+    marginTop: 2,
+  },
+  listContent: {
+    paddingBottom: 20,
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  emptyText: {
+    marginTop: 10,
+    color: "#777",
+    fontSize: 16,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  loadingText: {
+    marginTop: 10,
+    color: "#666",
+    fontSize: 16,
+  },
 });

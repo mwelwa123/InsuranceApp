@@ -1,12 +1,13 @@
 import express from "express";
-import { getClientDetails, getClients } from "../controllers/clients.js";
+import { fetchClientDetails, getClients } from "../controllers/clients.js";
 
 const router = express.Router();
 
-// All clients
+// GET all clients
 router.get("/", getClients);
 
-// Client details + policies
-router.get("/:clientId",  getClientDetails);
+// GET single client with policies
+router.get("/:clientId", fetchClientDetails);
+//router.get("/:clientId/policies", policies);
 
 export default router;
