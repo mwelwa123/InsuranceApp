@@ -28,6 +28,7 @@ app.use("/api/policies", policiesRoutes);
 app.use("/api/claims", claimsRoutes);
 app.use("/api/claimTypes", claimTypesRoutes);
 
+
 // Existing root route
 app.get("/", (req, res) => res.send("Insurance API is running..."));
 

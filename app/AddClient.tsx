@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
+import { Picker } from "@react-native-picker/picker"; // ✅ Gender picker
 import { useNavigation } from "@react-navigation/native";
-import { LinearGradient } from "expo-linear-gradient"; // ✅ gradient buttons
 import React, { useState } from "react";
 import {
   Alert,
@@ -21,6 +21,7 @@ export default function AddClientScreen() {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [dob, setDob] = useState("");
+  const [gender, setGender] = useState(""); // ✅ Picker state
 
   const navigation = useNavigation();
 
@@ -28,7 +29,7 @@ export default function AddClientScreen() {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const phoneRegex = /^\+?\d{10,15}$/;
 
-    if (!firstName || !lastName || !email || !phone || !dob) {
+    if (!firstName || !lastName || !email || !phone || !dob || !gender) {
       Alert.alert("Missing Info", "Please fill in all fields before submitting.");
       return;
     }
@@ -56,6 +57,7 @@ export default function AddClientScreen() {
           Email: email,
           Phone: phone,
           DateOfBirth: dob,
+          Gender: gender,
         }),
       });
 
@@ -72,22 +74,26 @@ export default function AddClientScreen() {
   const fields = [
     { label: "First Name", value: firstName, setter: setFirstName, icon: "person" },
     { label: "Last Name", value: lastName, setter: setLastName, icon: "person-outline" },
-    { label: "Email", value: email, setter: setEmail, keyboard: "email-address", icon: "mail" },
+    {
+      label: "Email",
+      value: email,
+      setter: setEmail,
+      keyboard: "email-address",
+      icon: "mail",
+    },
     { label: "Phone", value: phone, setter: setPhone, keyboard: "phone-pad", icon: "call" },
     { label: "Date of Birth (YYYY-MM-DD)", value: dob, setter: setDob, icon: "calendar" },
   ];
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.contentContainer}
-      showsVerticalScrollIndicator={false}
-    >
-      <Text style={styles.header}>➕ Add New Client</Text>
+    <ScrollView style={styles.container}>
+      <Text style={styles.header}>Add New Client</Text>
+
+      <Text style={styles.sectionHeader}>Client Details</Text>
 
       {fields.map((field, index) => (
         <View key={index} style={styles.inputContainer}>
-          <Ionicons name={field.icon as any} size={20} color={colors.primary} style={styles.inputIcon} />
+          <Ionicons name={field.icon} size={20} color={colors.primary} style={styles.inputIcon} />
           <TextInput
             style={styles.input}
             value={field.value}
@@ -99,26 +105,26 @@ export default function AddClientScreen() {
         </View>
       ))}
 
-      {/* Submit Button with Gradient */}
-      <TouchableOpacity onPress={handleSubmit} activeOpacity={0.9}>
-        <LinearGradient
-          colors={[colors.primary, "#0056b3"]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.button}
+      {/* Gender Picker */}
+      <View style={[styles.inputContainer, { paddingHorizontal: 10 }]}>
+        <Ionicons name="person" size={20} color={colors.primary} style={styles.inputIcon} />
+        <Picker
+          selectedValue={gender}
+          onValueChange={setGender}
+          style={{ flex: 1, color: colors.dark }}
         >
-          <Ionicons name="checkmark-circle-outline" size={22} color={colors.white} />
-          <Text style={styles.buttonText}>Add Client</Text>
-        </LinearGradient>
+          <Picker.Item label="Select Gender" value="" />
+          <Picker.Item label="Male" value="Male" />
+          <Picker.Item label="Female" value="Female" />
+        </Picker>
+      </View>
+
+      <TouchableOpacity style={styles.submitButton} onPress={handleSubmit}>
+        <Text style={styles.submitText}>Add Client</Text>
       </TouchableOpacity>
 
-      {/* Back Button */}
-      <TouchableOpacity
-        style={[styles.button, { backgroundColor: colors.secondary, marginTop: 12 }]}
-        onPress={() => navigation.goBack()}
-      >
-        <Ionicons name="arrow-back-outline" size={22} color={colors.white} />
-        <Text style={styles.buttonText}>Back</Text>
+      <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
+        <Text style={styles.backText}>Back</Text>
       </TouchableOpacity>
     </ScrollView>
   );
@@ -127,49 +133,68 @@ export default function AddClientScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bgPrimary1,
-  },
-  contentContainer: {
-    padding: 20,
-    paddingBottom: 50,
+    backgroundColor: colors.light,
+    padding: 25,
   },
   header: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: "bold",
     color: colors.primary,
-    marginBottom: 30,
-    textAlign: "center",
+    marginBottom: 5,
+  },
+  sectionHeader: {
+    fontSize: 18,
+    fontWeight: "bold",
+    marginTop: 10,
+    marginBottom: 5,
   },
   inputContainer: {
     flexDirection: "row",
     alignItems: "center",
-    borderWidth: 1,
-    borderColor: "#ddd",
-    borderRadius: 12,
-    paddingHorizontal: 10,
-    paddingVertical: 12,
-    backgroundColor: "#fff",
-    marginBottom: 16,
+    backgroundColor: colors.white,
+    padding: 12,
+    borderRadius: 10,
+    marginBottom: 15,
+    shadowColor: colors.dark,
+    shadowOpacity: 0.05,
+    shadowOffset: { width: 0, height: 2 },
+    shadowRadius: 4,
+    elevation: 2,
   },
   inputIcon: {
-    marginRight: 8,
+    marginRight: 10,
   },
   input: {
     flex: 1,
     fontSize: 16,
-    color: "#333",
+    color: colors.dark,
   },
-  button: {
-    flexDirection: "row",
-    justifyContent: "center",
+  submitButton: {
+    backgroundColor: colors.success,
+    padding: 14,
+    borderRadius: 8,
+    marginTop: 15,
     alignItems: "center",
-    padding: 16,
-    borderRadius: 12,
   },
-  buttonText: {
+  submitText: {
     color: colors.white,
-    fontSize: 18,
-    fontWeight: "600",
-    marginLeft: 8,
+    fontWeight: "bold",
+    fontSize: 16,
+  },
+  backButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#e0e0e0",
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    borderRadius: 25,
+    marginTop: 15,
+  },
+  backText: {
+    fontSize: 16,
+    color: colors.primary,
+    marginLeft: 6,
+    fontWeight: "500",
   },
 });

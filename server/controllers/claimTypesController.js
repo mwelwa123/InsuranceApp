@@ -29,3 +29,30 @@ export const getSubClaimTypes = async (req, res) => {
     res.status(500).json({ message: "Server error" });
   }
 };
+// Add a new client
+export const addClient = async (req, res) => {
+  try {
+    const { FirstName, LastName, Email, Phone, DateOfBirth, gender } = req.body;
+
+    if (!FirstName || !LastName || !Email || !Phone || !DateOfBirth || !gender) {
+      return res.status(400).json({ message: "All fields are required" });
+    }
+
+    const result = await pool
+      .request()
+      .input("FirstName", FirstName)
+      .input("LastName", LastName)
+      .input("Email", Email)
+      .input("Phone", Phone)
+      .input("DateOfBirth", DateOfBirth)
+      .input("gender", gender)
+      .query(
+        "INSERT INTO dbo.Clients (FirstName, LastName, Email, Phone, DateOfBirth, gender) VALUES (@FirstName, @LastName, @Email, @Phone, @DateOfBirth, @gender)"
+      );
+
+    res.status(201).json({ message: "Client added successfully" });
+  } catch (err) {
+    console.error("Error adding client:", err);
+    res.status(500).json({ message: "Server error" });
+  }
+};  
