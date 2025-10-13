@@ -3,19 +3,19 @@ import { ThemedView } from "@/components/themed-view";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
-  ActivityIndicator,
-  FlatList,
-  RefreshControl,
-  StyleSheet,
-  TouchableOpacity,
-  View,
-  Modal,
-  TextInput,
-  Animated,
-  Easing,
-  Platform,
+    ActivityIndicator,
+    Animated,
+    Easing,
+    FlatList,
+    Modal,
+    Platform,
+    RefreshControl,
+    StyleSheet,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from "react-native";
 import { fetchClients } from "../services/api";
 
@@ -267,7 +267,7 @@ const ClientsScreen = () => {
                       <ThemedText style={styles.id}>
                         Client ID: {item.ClientID}
                       </ThemedText>
-                      <ThemedText style={styles.email}>
+                      <ThemedText style={styles.Email}>
                         Email: {item.Email}
                       </ThemedText>
                     </View>
@@ -319,7 +319,7 @@ const ClientsScreen = () => {
             <View style={styles.searchInputContainer}>
               <TextInput
                 style={styles.searchInput}
-                placeholder="Search by name, ID, or email..."
+                placeholder="Search by name, ID, or Email..."
                 value={searchQuery}
                 onChangeText={handleSearch}
                 autoFocus
@@ -447,7 +447,7 @@ const styles = StyleSheet.create({
     color: "#666",
     marginBottom: 2,
   },
-  email: {
+  Email: {
     fontSize: 14,
     color: "#666",
   },

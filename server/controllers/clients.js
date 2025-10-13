@@ -6,7 +6,7 @@ export const getClients = async (req, res) => {
     const result = await pool.request().query("SELECT * FROM Clients");
     res.json(result.recordset);
   } catch (err) {
-    console.error(err);
+    console.error("Error fetching clients:", err);
     res.status(500).json({ message: "Server Error" });
   }
 };
@@ -15,7 +15,6 @@ export const getClients = async (req, res) => {
 export const fetchClientDetails = async (req, res) => {
   const { clientId } = req.params;
   try {
-    // Get client info
     const clientResult = await pool.request()
       .input("ClientID", clientId)
       .query("SELECT * FROM Clients WHERE ClientID = @ClientID");
@@ -23,7 +22,6 @@ export const fetchClientDetails = async (req, res) => {
     if (!clientResult.recordset.length)
       return res.status(404).json({ message: "Client not found" });
 
-    // Get policies for that client
     const policyResult = await pool.request()
       .input("ClientID", clientId)
       .query("SELECT * FROM Policies WHERE ClientID = @ClientID");
@@ -33,37 +31,53 @@ export const fetchClientDetails = async (req, res) => {
       policies: policyResult.recordset
     });
   } catch (err) {
-    console.error(err);
+    console.error("Error fetching client details:", err);
     res.status(500).json({ message: "Server error" });
   }
 };
 
-// Get policies only (standalone route)
+// Get policies by client
 export const getPoliciesByClient = async (req, res) => {
+  const { clientId } = req.params;
   try {
-    const { clientId } = req.params;
     const result = await pool.request()
       .input("ClientID", clientId)
       .query("SELECT * FROM Policies WHERE ClientID = @ClientID");
 
     res.json(result.recordset);
   } catch (err) {
-    console.error(err);
+    console.error("Error fetching policies:", err);
     res.status(500).json({ message: "Server error" });
   }
 };
 
-// Add a new client
 export const addClient = async (req, res) => {
   try {
-    const { FirstName, LastName, Email, Phone, DateOfBirth, Gender } = req.body;
-
-    if (!FirstName || !LastName || !Email || !Phone || !DateOfBirth || !Gender) {
-      return res.status(400).json({ message: "All fields are required" });
+    // Check if req.body exists
+    if (!req.body) {
+      return res.status(400).json({ message: "Request body is missing" });
     }
 
-    await pool
-      .request()
+    const { FirstName, LastName, Email, Phone, DateOfBirth, Gender } = req.body;
+
+    // Validate required fields
+    if (!FirstName || !LastName || !Email || !Phone || !DateOfBirth || !Gender) {
+      return res.status(400).json({ message: "All fields are required: FirstName, LastName, Email, Phone, DateOfBirth, Gender" });
+    }
+
+    // Optional: Validate data types
+    if (
+      typeof FirstName !== 'string' ||
+      typeof LastName !== 'string' ||
+      typeof Email !== 'string' ||
+      typeof Phone !== 'string' ||
+      typeof DateOfBirth !== 'string' || // Adjust if DateOfBirth is a Date object
+      typeof Gender !== 'string'
+    ) {
+      return res.status(400).json({ message: "Invalid data types for one or more fields" });
+    }
+
+    await pool.request()
       .input("FirstName", FirstName)
       .input("LastName", LastName)
       .input("Email", Email)
@@ -123,7 +137,6 @@ export const updateClient = async (req, res) => {
 // Delete a client
 export const deleteClient = async (req, res) => {
   const { clientId } = req.params;
-
   try {
     const result = await pool.request()
       .input("ClientID", clientId)

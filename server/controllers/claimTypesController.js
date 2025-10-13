@@ -32,9 +32,9 @@ export const getSubClaimTypes = async (req, res) => {
 // Add a new client
 export const addClient = async (req, res) => {
   try {
-    const { FirstName, LastName, Email, Phone, DateOfBirth, gender } = req.body;
+    const { FirstName, LastName, Email, Phone, DateOfBirth, Gender } = req.body;
 
-    if (!FirstName || !LastName || !Email || !Phone || !DateOfBirth || !gender) {
+    if (!FirstName || !LastName || !Email || !Phone || !DateOfBirth || !Gender) {
       return res.status(400).json({ message: "All fields are required" });
     }
 
@@ -45,9 +45,9 @@ export const addClient = async (req, res) => {
       .input("Email", Email)
       .input("Phone", Phone)
       .input("DateOfBirth", DateOfBirth)
-      .input("gender", gender)
+      .input("Gender", Gender)
       .query(
-        "INSERT INTO dbo.Clients (FirstName, LastName, Email, Phone, DateOfBirth, gender) VALUES (@FirstName, @LastName, @Email, @Phone, @DateOfBirth, @gender)"
+        "INSERT INTO dbo.Clients (FirstName, LastName, Email, Phone, DateOfBirth, Gender) VALUES (@FirstName, @LastName, @Email, @Phone, @DateOfBirth, @Gender)"
       );
 
     res.status(201).json({ message: "Client added successfully" });
