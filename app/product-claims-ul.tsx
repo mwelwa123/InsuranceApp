@@ -3,21 +3,28 @@ import * as ImagePicker from "expo-image-picker";
 import { useState } from "react";
 import {
   Alert,
+  Image,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
-  Image,
 } from "react-native";
 import colors from "../constants/colors";
 import { createClaim } from "../services/api";
+import { useNavigation } from "@react-navigation/native"; // ✅ Import navigation
 
 export default function ProductClaimsUL() {
+  const navigation = useNavigation(); // ✅ Initialize navigation
+
   const [nrcFront, setNrcFront] = useState<any>(null);
   const [nrcBack, setNrcBack] = useState<any>(null);
   const [liveImage, setLiveImage] = useState<any>(null);
   const [bankForm, setBankForm] = useState<any>(null);
+
+  // Temporary test values – replace these with dynamic IDs later
+  const PolicyID = 1;
+  const ClaimTypeID = 2;
 
   const takeLiveImage = async () => {
     const permission = await ImagePicker.requestCameraPermissionsAsync();
@@ -50,6 +57,9 @@ export default function ProductClaimsUL() {
     }
 
     const formData = new FormData();
+    formData.append("PolicyID", PolicyID.toString());
+    formData.append("ClaimTypeID", ClaimTypeID.toString());
+
     const appendFile = async (file: any, name: string) => {
       const blob = await (await fetch(file.uri)).blob();
       formData.append(name, blob, file.uri.split("/").pop());
@@ -60,8 +70,17 @@ export default function ProductClaimsUL() {
     await appendFile(liveImage, "liveImage");
     await appendFile(bankForm, "bankForm");
 
-    await createClaim(formData);
-    Alert.alert("Success", "Claim submitted successfully!");
+    try {
+      await createClaim(formData);
+      Alert.alert("Success", "Claim submitted successfully!");
+      setNrcFront(null);
+      setNrcBack(null);
+      setLiveImage(null);
+      setBankForm(null);
+    } catch (err) {
+      console.error("Error creating claim:", err);
+      Alert.alert("Error", "Failed to submit claim. Try again.");
+    }
   };
 
   const FilePreview = ({ file }: { file: any }) => (
@@ -94,6 +113,15 @@ export default function ProductClaimsUL() {
 
   return (
     <ScrollView style={styles.container}>
+      {/* ✅ Back button */}
+      <TouchableOpacity
+        style={styles.backButton}
+        onPress={() => navigation.goBack()}
+      >
+        <Ionicons name="arrow-back" size={24} color={colors.primary} />
+        <Text style={styles.backText}>Back</Text>
+      </TouchableOpacity>
+
       <Text style={styles.header}>Claim Requirements</Text>
       <Text style={styles.subHeader}>
         Upload the following documents to proceed with your claim
@@ -137,6 +165,17 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#f5f7fa",
     padding: 16,
+  },
+  backButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 12,
+  },
+  backText: {
+    color: colors.primary,
+    fontSize: 16,
+    fontWeight: "500",
+    marginLeft: 6,
   },
   header: {
     fontSize: 22,

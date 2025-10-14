@@ -27,46 +27,61 @@ export const fetchClients = async () => {
   return res.data;
 };
 
+// Fetch claims for all clients
 export const fetchClaims = async () => {
   const res = await API.get("/claims");
   return res.data;
 };
 
+// Fetch all policies
 export const fetchAllPolicies = async () => {
   const res = await API.get("/policies");
   return res.data;
 };
 
+// Fetch policies for a specific client
 export const fetchPoliciesByClient = async (clientId: number) => {
   const res = await API.get(`/policies/client/${clientId}`);
   return res.data;
 };
 
+// ✅ Fetch claims for a specific client
+export const fetchClientClaims = async (clientId: number) => {
+  const res = await API.get(`/claims/client/${clientId}`);
+  return res.data;
+};
+
+// Fetch client details
 export const fetchClientDetails = async (clientId: number) => {
   const res = await API.get(`/clients/${clientId}`);
   return res.data;
 };
 
+// Fetch claims by policy
 export const fetchClaimsByPolicy = async (policyId: number) => {
   const res = await API.get(`/claims/${policyId}`);
   return res.data;
 };
 
+// Fetch claim types
 export const fetchClaimTypes = async () => {
   const res = await API.get("/claimTypes");
   return res.data;
 };
 
+// Fetch main claim types
 export const getMainClaimTypes = async () => {
   const res = await API.get("/claimTypes/main");
   return res.data;
 };
 
+// Fetch sub claim types for a main claim type
 export const getSubClaimTypes = async (mainClaimTypeId: number) => {
   const res = await API.get(`/claimTypes/sub/${mainClaimTypeId}`);
   return res.data;
 };
 
+// Add a new client
 export const addClient = async (clientData: any) => {
   try {
     const res = await API.post("/clients", clientData);
@@ -77,14 +92,13 @@ export const addClient = async (clientData: any) => {
   }
 };
 
-// creates a Claim 
-export const createClaim = async (claimData) => {
+// Create a claim
+export const createClaim = async (claimData: any) => {
   const res = await API.post("/claims", claimData);
   return res.data;
 };
 
-// Deleting a clients Policy by ID
-
+// Delete a policy by ID
 export const deletePolicyById = async (policyId: number) => {
   try {
     const res = await API.delete(`/policies/${policyId}`);
@@ -95,8 +109,7 @@ export const deletePolicyById = async (policyId: number) => {
   }
 };
 
-
-//For Deleting Client by ID 
+// Delete a client by ID
 export const deleteClientById = async (clientId: number) => {
   try {
     const res = await API.delete(`/clients/${clientId}`);
@@ -106,6 +119,5 @@ export const deleteClientById = async (clientId: number) => {
     throw error;
   }
 };
-
 
 export default API;

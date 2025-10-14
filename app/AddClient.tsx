@@ -1,10 +1,10 @@
-import React, { useState } from "react";
-import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, Alert } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import React, { useState } from "react";
+import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import GenderSelector from "../components/GenderSelector";
 import colors from "../constants/colors";
 import { addClient, Client } from "../services/api";
-import GenderSelector from "../components/GenderSelector";
 
 // ✅ Import React Native DateTimePicker
 import DateTimePicker from "@react-native-community/datetimepicker";

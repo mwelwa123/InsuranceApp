@@ -5,17 +5,17 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
 import {
-    ActivityIndicator,
-    Animated,
-    Dimensions,
-    Easing,
-    FlatList,
-    Image,
-    Platform,
-    RefreshControl,
-    StyleSheet,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  Animated,
+  Dimensions,
+  Easing,
+  FlatList,
+  Image,
+  Platform,
+  RefreshControl,
+  StyleSheet,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { fetchClientDetails } from "../services/api";
 
@@ -167,36 +167,34 @@ export default function ClientDetails() {
       {/* Header */}
       <Animated.View style={[styles.header, { opacity: fadeAnim }]}>
         <LinearGradient colors={["#ffffff", "#f8f9fa"]} style={styles.headerGradient}>
-          <Animated.View style={{ transform: [{ scale: backScale }] }}>
+          <View style={styles.headerContent}>
+            <Animated.View style={{ transform: [{ scale: backScale }] }}>
+              <TouchableOpacity
+                style={styles.backButton}
+                onPress={() => router.back()}
+                onPressIn={() => handleButtonPressIn(backScale)}
+                onPressOut={() => handleButtonPressOut(backScale)}
+                accessibilityRole="button"
+                accessibilityLabel="Go back"
+              >
+                <LinearGradient colors={["#666", "#555"]} style={styles.buttonGradient}>
+                  <Ionicons name="chevron-back" size={20} color="#fff" />
+                  <ThemedText style={styles.backText}>Back</ThemedText>
+                </LinearGradient>
+              </TouchableOpacity>
+            </Animated.View>
             <TouchableOpacity
-              style={styles.backButton}
-              onPress={() => router.back()}
-              onPressIn={() => handleButtonPressIn(backScale)}
-              onPressOut={() => handleButtonPressOut(backScale)}
+              onPress={() => router.push(`/MyClaims?clientId=${client?.ClientID}`)}
+              style={styles.headerButton}
               accessibilityRole="button"
-              accessibilityLabel="Go back"
+              accessibilityLabel="View my claims"
             >
-              <LinearGradient colors={["#666", "#555"]} style={styles.buttonGradient}>
-                <Ionicons name="chevron-back" size= {20} color="#fff" />
-                <ThemedText style={styles.backText}>Back</ThemedText>
+              <LinearGradient colors={["#28a745", "#1e7e34"]} style={styles.buttonGradient}>
+                <Ionicons name="list-circle-outline" size={20} color="#fff" />
+                <ThemedText style={styles.headerButtonText}>My Claims</ThemedText>
               </LinearGradient>
             </TouchableOpacity>
-          </Animated.View>
-          <Animated.View style={{ transform: [{ scale: addClaimScale }] }}>
-            <TouchableOpacity
-              style={styles.addClaimButton}
-              onPress={navigateToAddClaim}
-              onPressIn={() => handleButtonPressIn(addClaimScale)}
-              onPressOut={() => handleButtonPressOut(addClaimScale)}
-              accessibilityRole="button"
-              accessibilityLabel="Add new claim"
-            >
-              <LinearGradient colors={["#007AFF", "#0056b3"]} style={styles.buttonGradient}>
-                <Ionicons name="add-circle-outline" size={20} color="#fff" />
-                <ThemedText style={styles.backText}>Add Claim</ThemedText>
-              </LinearGradient>
-            </TouchableOpacity>
-          </Animated.View>
+          </View>
         </LinearGradient>
       </Animated.View>
 
@@ -292,15 +290,40 @@ export default function ClientDetails() {
           <ThemedText style={styles.emptyText}>No policies found</ThemedText>
         </Animated.View>
       )}
+
+      {/* Add Claim Floating Button */}
+      <Animated.View style={[styles.floatingAddClaimContainer, { transform: [{ scale: addClaimScale }] }]}>
+        <TouchableOpacity
+          onPress={navigateToAddClaim}
+          onPressIn={() => handleButtonPressIn(addClaimScale)}
+          onPressOut={() => handleButtonPressOut(addClaimScale)}
+          style={styles.floatingButton}
+          accessibilityRole="button"
+          accessibilityLabel="Add new claim"
+        >
+          <LinearGradient
+            colors={["#007AFF", "#0056b3"]}
+            style={styles.floatingGradient}
+          >
+            <Ionicons name="add-circle-outline" size={28} color="#fff" />
+            <ThemedText style={styles.floatingLabel}>Add Claim</ThemedText>
+          </LinearGradient>
+        </TouchableOpacity>
+      </Animated.View>
     </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16, backgroundColor: "#ffffff" },
+  container: {
+    flex: 1,
+    padding: 16,
+    backgroundColor: "#ffffff",
+  },
+  // Header: Improved alignment and spacing
   header: {
-    marginBottom: 20,
-    paddingTop: Platform.OS === "ios" ? 44 : 24,
+    marginBottom: 16,
+    paddingTop: Platform.OS === "ios" ? 44 : 32, // Increased top padding for status bar
     elevation: Platform.OS === "android" ? 8 : 0,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 4 },
@@ -315,14 +338,13 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 14,
   },
-  backButton: {
+  headerContent: {
     flexDirection: "row",
+    justifyContent: "space-between",
     alignItems: "center",
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 12,
+    width: "100%",
   },
-  addClaimButton: {
+  backButton: {
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 12,
@@ -335,6 +357,19 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     marginLeft: 6,
   },
+  headerButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 12,
+  },
+  headerButtonText: {
+    color: "#fff",
+    fontSize: 14,
+    fontWeight: "600",
+    marginLeft: 6,
+  },
   buttonGradient: {
     flexDirection: "row",
     alignItems: "center",
@@ -342,51 +377,56 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 12,
   },
+  // Client Card: Centered and compact
   clientCard: {
     borderRadius: 14,
-    marginBottom: 20,
+    marginBottom: 16,
     overflow: "hidden",
     elevation: Platform.OS === "android" ? 3 : 0,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
+    width: width - 32, // Responsive width
+    alignSelf: "center",
   },
   cardGradient: {
-    padding: 20,
+    padding: 16, // Reduced padding for compactness
   },
   cardContent: {
     flexDirection: "row",
     alignItems: "center",
   },
   avatar: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    marginRight: 16,
+    width: 56, // Slightly smaller avatar
+    height: 56,
+    borderRadius: 28,
+    marginRight: 12,
   },
   clientInfo: {
     flex: 1,
   },
   name: {
-    fontSize: 20,
+    fontSize: 18, // Slightly smaller for better fit
     fontWeight: "600",
     color: "#1a1a1a",
-    marginBottom: 8,
+    marginBottom: 6,
   },
   detail: {
     fontSize: 14,
     color: "#666",
     marginBottom: 4,
   },
+  // Policies: Improved spacing and dividers
   subHeader: {
     fontSize: 18,
     fontWeight: "600",
     color: "#1a1a1a",
     marginBottom: 12,
+    marginLeft: 8,
   },
   policyCard: {
-    marginBottom: 12,
+    marginBottom: 8, // Reduced for tighter list
     borderRadius: 14,
     overflow: "hidden",
     elevation: Platform.OS === "android" ? 3 : 0,
@@ -394,9 +434,11 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
+    borderBottomWidth: 1, // Subtle divider
+    borderBottomColor: "#eee",
   },
   policyGradient: {
-    padding: 16,
+    padding: 12, // Reduced padding
   },
   policyContent: {
     flexDirection: "row",
@@ -416,8 +458,9 @@ const styles = StyleSheet.create({
     color: "#666",
   },
   listContent: {
-    paddingBottom: 16,
+    paddingBottom: 80, // Ensure space for floating button
   },
+  // Loading and Empty States: Centered
   loadingContainer: {
     flex: 1,
     justifyContent: "center",
@@ -437,8 +480,8 @@ const styles = StyleSheet.create({
   },
   emptyPolicies: {
     alignItems: "center",
-    marginTop: 20,
-    padding: 20,
+    marginTop: 24,
+    padding: 16,
     backgroundColor: "#ffffff",
   },
   emptyText: {
@@ -452,6 +495,7 @@ const styles = StyleSheet.create({
   retryButton: {
     borderRadius: 12,
     overflow: "hidden",
+    minWidth: 120, // Ensure sufficient touch target
   },
   retryButtonText: {
     color: "#fff",
@@ -460,5 +504,39 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 20,
     textAlign: "center",
+  },
+  // Floating Add Claim Button: More prominent
+  floatingAddClaimContainer: {
+    position: "absolute",
+    bottom: 24, // Slightly higher
+    right: 24,
+    zIndex: 20,
+    elevation: Platform.OS === "android" ? 5 : 0,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
+  },
+  floatingButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 16, // Larger touch target
+    paddingVertical: 10,
+    borderRadius: 30,
+    overflow: "hidden",
+  },
+  floatingGradient: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 30,
+  },
+  floatingLabel: {
+    color: "#fff",
+    fontSize: 14,
+    fontWeight: "600",
+    marginLeft: 8,
   },
 });
